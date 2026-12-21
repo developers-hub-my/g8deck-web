@@ -4,7 +4,7 @@ nav: Overview
 description: G8Deck's automation surface is five Model Context Protocol servers on the console. Which one to use, who can reach each, the two locks every call passes, how secrets are kept out of transcripts, and how errors read.
 section: mcp
 order: 10
-updated: 2026-10-27
+updated: 2026-12-21
 ---
 
 G8Deck has no REST API to script against. Its automation surface is a set of
@@ -100,8 +100,11 @@ where they have one — never by an internal number.
 
 Reaching an organisation you are not a member of needs a cross-tenant
 permission no customer role holds, and every such call is written to that
-organisation's audit trail. A token from an OAuth sign-in is bound to the one
-organisation chosen at consent and cannot reach any other.
+organisation's audit trail. A token from an OAuth sign-in covers either the
+organisations ticked at consent or, if you chose **All organisations**, every
+organisation you own or administer, including later ones. It cannot reach any
+other; you can change which it covers under **Connected apps** without
+reconnecting.
 
 An organisation owner or administrator can switch **AI access** off in the
 organisation's settings. Every MCP call for that organisation is then refused —

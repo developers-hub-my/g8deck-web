@@ -4,7 +4,7 @@ nav: Connect an AI client
 description: Create a token or sign in with OAuth, add the G8Deck MCP endpoint to Claude Code or a hosted AI app, and check the connection with whoami.
 section: mcp
 order: 20
-updated: 2026-10-27
+updated: 2026-12-21
 ---
 
 There are two ways to connect, and which one you use depends on the client:
@@ -85,8 +85,13 @@ For a hosted app that only takes a URL:
 2. The app is sent to G8Deck to sign in. The consent screen shows the app's
    name, the **address it will send you back to** — the part a look-alike name
    cannot fake — and the access it asks for in plain words.
-3. **Pick the organisation** the app will act on. The connection is bound to
-   that one organisation; to use another, connect again and pick it.
+3. **Choose organisation access**, the same two answers a GitHub App gives:
+   - **Only selected organisations** (the default): tick the ones the app may
+     act on. The first ticked is the one it uses when a request names none.
+   - **All organisations**: every organisation you own or administer,
+     **including ones you create later**. An organisation you are only a member
+     of is not included, and losing your owner or administrator role in one
+     takes it out at once.
 4. **Allow**.
 
 The app gets a one-hour token it refreshes on its own. Access is the same three
@@ -94,14 +99,30 @@ tiers as a personal token, and an app that asks for nothing gets read-only.
 Revoke an app under **Connected apps** on the [MCP Tokens
 page](https://g8deck.app/settings/mcp-tokens) — that ends its tokens at once.
 
+### Change an app's organisations later
+
+You do not need to remove and re-add the connector. On the [MCP Tokens
+page](https://g8deck.app/settings/mcp-tokens#connected-apps), open the **⋯**
+menu next to the app under **Connected apps** and choose **Edit
+organisations**. Switch between _All_ and _Only selected_, or tick and untick
+organisations, then **Save organisations**. The app sees the change on its
+next request. What the app may _do_ (read, write, delete) is not changed there:
+that needs a new sign-in from the app.
+
+An organisation you create **through** a connection — an agent calling
+`create-organization` — is added to that connection straight away, so the agent
+can keep working in it. Every organisation added to or removed from a
+connection records it on its own audit trail.
+
 An organisation whose **AI access** is switched off cannot be picked, and its
 existing connections are refused until it is switched back on.
 
 ## 3. Check the connection
 
 Ask your client to call **`whoami`**. It reports who you are, your roles, which
-servers you can reach, the token's tier (or the OAuth app and its
-organisation), and which organisation is used when a call does not name one.
+servers you can reach, the token's tier (or the OAuth app, whether it covers
+`all` or `selected` organisations, and which ones), and which organisation is
+used when a call does not name one.
 
 Then try something read-only:
 
@@ -109,14 +130,14 @@ Then try something read-only:
 
 ## When it does not connect
 
-| Symptom                         | Usually                                                                                                            |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `401` from the endpoint         | No token, a mistyped one, or a revoked one                                                                         |
-| `server_access_denied`          | Your role does not reach that server — design needs the `user` role; platform and compliance are not for customers |
-| `ability_denied` on a write     | The token is read-only — create one at a higher tier                                                               |
-| `ai_access_disabled`            | An administrator switched AI access off for the organisation                                                       |
-| `cross_tenant_denied`           | An OAuth connection naming a different organisation from the one chosen at consent                                 |
-| A tool is missing from the list | It lives on another server — see the [overview](/docs/api-and-automation)                                          |
+| Symptom                         | Usually                                                                                                             |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `401` from the endpoint         | No token, a mistyped one, or a revoked one                                                                          |
+| `server_access_denied`          | Your role does not reach that server — design needs the `user` role; platform and compliance are not for customers  |
+| `ability_denied` on a write     | The token is read-only — create one at a higher tier                                                                |
+| `ai_access_disabled`            | An administrator switched AI access off for the organisation                                                        |
+| `cross_tenant_denied`           | An OAuth connection naming an organisation it does not cover — the message names it and links to Edit organisations |
+| A tool is missing from the list | It lives on another server — see the [overview](/docs/api-and-automation)                                           |
 
 ## What an agent can and cannot do
 
